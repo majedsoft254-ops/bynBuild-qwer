@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مشكاة القرآن والذكر | المطور ماجد برهوت</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="brightnessOverlay" class="brightness-overlay" aria-hidden="true"></div>
+
+  <!-- الشريط العلوي -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">☪</div>
+        <div>
+          <h1 class="brand-title">مشكاة القرآن والذكر</h1>
+          <p class="brand-sub">تطوير: <strong>ماجد برهوت</strong></p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button id="themeToggleBtn" class="icon-btn" type="button" title="الوضع الداكن / الفاتح" aria-label="تبديل الوضع الداكن">
+          <span id="themeIcon">🌙</span>
+        </button>
+        <button id="brightnessBtn" class="icon-btn" type="button" title="التحكم بالسطوع" aria-label="التحكم بالسطوع">
+          <span>☀️</span>
+        </button>
+        <button id="supportOpenBtn" class="pill-btn" type="button">
+          <span>الدعم والتواصل</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- شريط السطوع القابل للطي -->
+    <div id="brightnessPanel" class="brightness-panel hidden">
+      <div class="brightness-row">
+        <label for="brightnessRange">سطوع الشاشة: <strong id="brightnessValue">100%</strong></label>
+        <input id="brightnessRange" type="range" min="35" max="100" value="100" />
+        <button id="brightnessResetBtn" class="mini-btn" type="button">افتراضي</button>
+      </div>
+    </div>
+
+    <!-- شريط التنقل الرئيسي المرتب -->
+    <nav class="main-nav" aria-label="الأقسام الرئيسية">
+      <button class="nav-tab active" data-tab="quran" type="button">
+        <span class="tab-icon">📖</span>
+        <span>القرآن والختمة</span>
+      </button>
+      <button class="nav-tab" data-tab="reciters" type="button">
+        <span class="tab-icon">🎙️</span>
+        <span>القراء والشيوخ</span>
+      </button>
+      <button class="nav-tab" data-tab="adhkar" type="button">
+        <span class="tab-icon">🌅</span>
+        <span>أذكار الصباح والمساء</span>
+      </button>
+      <button class="nav-tab" data-tab="ruqyah" type="button">
+        <span class="tab-icon">🛡️</span>
+        <span>الرقية الشرعية</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- حالة الشبكة -->
+  <div id="offlineBanner" class="offline-banner hidden" role="status">
+    <span>⚠️ لا يوجد اتصال بالإنترنت حاليًا — الأذكار والرقية ومتابعة الختمة تعمل دون اتصال، بينما تحتاج التلاوات الصوتية ونص السور للإنترنت.</span>
+  </div>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="main-container">
+    <!-- القسم 1: القرآن والختمة الكاملة -->
+    <section id="tab-quran" class="tab-panel active" aria-label="القرآن والختمة">
+      <div class="card khatmah-card">
+        <div class="card-head-row">
+          <div>
+            <h2 class="section-title">متابعة الختمة الكاملة (١١٤ سورة)</h2>
+            <p class="muted-text" id="khatmahSummary">سجّل السور المكتملة لمتابعة تقدمك في الختمة وحفظ موضع القراءة تلقائيًا.</p>
+          </div>
+          <div class="khatmah-actions">
+            <button id="resumeLastBtn" class="btn-secondary hidden" type="button">متابعة آخر قراءة</button>
+            <button id="resetKhatmahBtn" class="btn-ghost-danger" type="button">تصفير الختمة</button>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar">
+            <div id="khatmahBar" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <span id="khatmahPercent" class="progress-label">٠٪ (٠ / ١١٤)</span>
+        </div>
+      </div>
+
+      <div class="toolbar-card">
+        <div class="search-box">
+          <input id="surahSearchInput" type="search" placeholder="ابحث عن سورة بالاسم أو الرقم (مثال: البقرة، يس، ١٨)..." aria-label="بحث عن سورة" />
+        </div>
+        <div class="filter-pills" role="group" aria-label="تصفية السور">
+          <button class="chip-btn active" data-surah-filter="all" type="button">الكل (١١٤)</button>
+          <button class="chip-btn" data-surah-filter="done" type="button">المكتملة</button>
+          <button class="chip-btn" data-surah-filter="remaining" type="button">المتبقية</button>
+        </div>
+      </div>
+
+      <div id="surahListView" class="surah-grid"></div>
+
+      <div id="surahReaderView" class="reader-box hidden">
+        <div class="reader-topbar">
+          <button id="backToSurahsBtn" class="btn-secondary" type="button">← قائمة السور</button>
+          <div class="reader-title-group">
+            <h2 id="readerSurahName" class="reader-title"></h2>
+            <span id="readerSurahMeta" class="badge"></span>
+          </div>
+          <div class="reader-controls">
+            <button id="fontDecBtn" class="icon-btn sm" type="button" title="تصغير الخط">أ-</button>
+            <button id="fontIncBtn" class="icon-btn sm" type="button" title="تكبير الخط">أ+</button>
+            <button id="toggleSurahDoneBtn" class="btn-primary sm" type="button">تحديد كمكتملة</button>
+          </div>
+        </div>
+
+        <div id="readerStatus" class="status-box hidden"></div>
+        <div id="basmalaBanner" class="basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+        <div id="ayahsContainer" class="ayahs-container"></div>
+
+        <div class="reader-footer-nav">
+          <button id="prevSurahBtn" class="btn-secondary" type="button">السورة السابقة</button>
+          <button id="nextSurahBtn" class="btn-secondary" type="button">السورة التالية</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- القسم 2: جميع قراء القرآن والشيوخ -->
+    <section id="tab-reciters" class="tab-panel" aria-label="القراء والشيوخ">
+      <div class="card">
+        <div class="card-head-row">
+          <div>
+            <h2 class="section-title">مكتبة القراء والشيوخ</h2>
+            <p class="muted-text">اختر قارئًا أو شيخًا ثم اختر السورة للاستماع المباشر عبر المصادر الصوتية الرسمية.</p>
+          </div>
+          <span id="recitersCountBadge" class="badge">جاري التحميل...</span>
+        </div>
+
+        <div class="reciter-selector-grid">
+          <div class="field-group">
+            <label for="reciterSearchInput">بحث سريع عن قارئ</label>
+            <input id="reciterSearchInput" type="search" placeholder="مثال: الحصري، المنشاوي، العفاسي، السديس..." />
+          </div>
+          <div class="field-group">
+            <label for="reciterSelect">اختر القارئ / الشيخ</label>
+            <select id="reciterSelect"></select>
+          </div>
+          <div class="field-group">
+            <label for="reciterSurahSelect">اختر السورة للتشغيل</label>
+            <select id="reciterSurahSelect"></select>
+          </div>
+        </div>
+
+        <div id="recitersStatus" class="status-box hidden"></div>
+        <div id="featuredRecitersGrid" class="reciters-cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- القسم 3: أذكار الصباح والمساء -->
+    <section id="tab-adhkar" class="tab-panel" aria-label="أذكار الصباح والمساء">
+      <div class="toolbar-card adhkar-toolbar">
+        <div class="segmented-tabs" role="tablist">
+          <button id="adhkarMorningBtn" class="seg-btn active" data-period="morning" type="button">🌅 أذكار الصباح</button>
+          <button id="adhkarEveningBtn" class="seg-btn" data-period="evening" type="button">🌇 أذكار المساء</button>
+        </div>
+        <button id="resetAdhkarCountersBtn" class="btn-secondary sm" type="button">إعادة ضبط العدادات</button>
+      </div>
+      <div id="adhkarList" class="stack-list"></div>
+    </section>
+
+    <!-- القسم 4: الرقية الشرعية -->
+    <section id="tab-ruqyah" class="tab-panel" aria-label="الرقية الشرعية">
+      <div class="card">
+        <h2 class="section-title">الرقية الشرعية من الكتاب والسنة</h2>
+        <p class="muted-text">آيات وأدعية مأثورة للرقية الشرعية مع عداد للتكرار وإمكانية نسخ النص بضغطة واحدة.</p>
+      </div>
+      <div id="ruqyahList" class="stack-list"></div>
+    </section>
+  </main>
+
+  <!-- مشغل الصوت السفلي الثابت -->
+  <div id="audioPlayerBar" class="audio-player hidden" role="region" aria-label="مشغل التلاوة الصوتية">
+    <div class="player-info">
+      <strong id="playerTitle" class="player-title">لم يتم اختيار تلاوة</strong>
+      <span id="playerSub" class="player-sub">اختر قارئًا وسورة لبدء الاستماع</span>
+    </div>
+    <div class="player-controls">
+      <button id="playerPrevBtn" class="icon-btn sm" type="button" title="السورة السابقة">⏮</button>
+      <button id="playerPlayPauseBtn" class="btn-primary sm" type="button">تشغيل</button>
+      <button id="playerNextBtn" class="icon-btn sm" type="button" title="السورة التالية">⏭</button>
+    </div>
+    <div class="player-timeline">
+      <span id="playerCurrentTime" class="time-label">00:00</span>
+      <input id="playerSeekBar" type="range" min="0" max="100" value="0" aria-label="تقديم أو تأخير التلاوة" />
+      <span id="playerDuration" class="time-label">00:00</span>
+    </div>
+    <audio id="audioElement" preload="none"></audio>
+  </div>
+
+  <!-- نافذة الدعم والتواصل والمطور -->
+  <div id="supportModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="supportModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="supportModalTitle" class="section-title">المطور وفريق الدعم الفني</h2>
+        <button id="supportCloseBtn" class="icon-btn sm" type="button" aria-label="إغلاق">✕</button>
+      </div>
+
+      <div class="developer-box">
+        <div class="dev-badge">المطور الرئيسي</div>
+        <h3 class="dev-name">ماجد برهوت</h3>
+        <p class="muted-text">تصميم وبرمجة تطبيق مشكاة القرآن والذكر بواجهة متوازنة تدعم العربية (RTL) والوضع الداكن والتحكم بالسطوع.</p>
+      </div>
+
+      <h3 class="sub-heading">فريق الدعم والتواصل المباشر</h3>
+
+      <div class="support-member-card">
+        <div class="member-info">
+          <strong>ماجد برهوت</strong>
+          <span dir="ltr" class="phone-text">967783857897</span>
+        </div>
+        <div class="contact-actions">
+          <a class="btn-wa" href="https://wa.me/967783857897" target="_blank" rel="noopener noreferrer">واتساب</a>
+          <a class="btn-tg" href="https://t.me/+967783857897" target="_blank" rel="noopener noreferrer">تليجرام</a>
+        </div>
+      </div>
+
+      <div class="support-member-card">
+        <div class="member-info">
+          <strong>تركي الشرعبي</strong>
+          <span dir="ltr" class="phone-text">967730952611</span>
+        </div>
+        <div class="contact-actions">
+          <a class="btn-wa" href="https://wa.me/967730952611" target="_blank" rel="noopener noreferrer">واتساب</a>
+          <a class="btn-tg" href="https://t.me/+967730952611" target="_blank" rel="noopener noreferrer">تليجرام</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
